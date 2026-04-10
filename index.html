@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini TTS App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#16213e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="app-container">
+        <h1>🎙️ Gemini TTS App</h1>
+
+        <!-- API Key & Model -->
+        <div class="card">
+            <div class="card-header"><span class="icon">🔑</span> API Key & Model</div>
+            <div class="config-field">
+                <label>API Key</label>
+                <div class="key-wrapper">
+                    <input type="password" id="apiKey" placeholder="Enter your Gemini API Key...">
+                    <button class="toggle-vis" onclick="toggleKeyVis()" title="Show/Hide">👁️</button>
+                </div>
+            </div>
+            <div class="config-field">
+                <label>Model</label>
+                <input type="text" id="modelName" placeholder="Model name">
+            </div>
+            <div class="btn-group">
+                <button class="btn-success btn-sm" onclick="saveApiConfig()">💾 Save Config</button>
+                <button class="btn-danger btn-sm" onclick="clearApiKey()">🗑️ Clear Key</button>
+            </div>
+        </div>
+
+        <!-- Text Input Card -->
+        <div class="card">
+            <div class="card-header"><span class="icon">📝</span> Text to Speech</div>
+            <div class="config-field">
+                <label>⚙️ System Instruction <span style="font-weight:400; color:#777;">(คำสั่งควบคุมการอ่าน)</span></label>
+                <textarea id="sysInstruction" class="textarea-sys"
+                    placeholder="เช่น: อ่านด้วยน้ำเสียงสนุกสนาน, พูดช้าๆ ชัดๆ, Read in a cheerful tone..."
+                    oninput="updatePreview()"></textarea>
+            </div>
+            <div class="field-divider">▼ ข้อความที่จะอ่าน ▼</div>
+            <div class="config-field">
+                <div class="label-row">
+                    <label>📄 Text</label>
+                    <span class="char-count" id="charCount">0 chars</span>
+                </div>
+                <textarea id="ttsText" class="textarea-main"
+                    placeholder="พิมพ์ข้อความที่ต้องการแปลงเป็นเสียงที่นี่...&#10;สามารถใส่หลายบรรทัดได้"
+                    oninput="updateCharCount(); updatePreview()"></textarea>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="btn-group">
+                    <button class="btn-secondary btn-sm" onclick="clearText()">🗑️ Clear Text</button>
+                </div>
+                <button class="preview-toggle" onclick="togglePreview()">👁️ ดู Merged Text ที่จะส่ง</button>
+            </div>
+            <div class="merged-preview" id="mergedPreview"></div>
+        </div>
+
+        <!-- Voice Selection -->
+        <div class="card">
+            <div class="card-header"><span class="icon">🎤</span> Voice Selection</div>
+            <div class="input-group">
+                <div class="field">
+                    <label>Select Voice <span style="font-weight:400; color:#667;">(เรียงตาม rank)</span></label>
+                    <select id="voiceSelect"></select>
+                </div>
+                <button class="btn-secondary" onclick="openVoiceEditor()" style="margin-bottom:0;">✏️ Edit Voices</button>
+            </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="card generate-section">
+            <button class="btn-primary generate-btn" id="generateBtn" onclick="generateTTS()">
+                🚀 Generate TTS
+            </button>
+        </div>
+
+        <!-- Audio Player -->
+        <div class="card" id="audioCard" style="display:none;">
+            <div class="card-header"><span class="icon">🔊</span> Audio Player</div>
+            <div class="audio-section">
+                <div class="progress-bar" id="progressBar" onclick="seekAudio(event)">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; width:100%;">
+                    <span class="player-time" id="currentTime">0:00</span>
+                    <span class="player-time" id="totalTime">0:00</span>
+                </div>
+                <div class="player-controls">
+                    <button class="btn-success player-btn" id="playBtn" onclick="togglePlay()">▶️</button>
+                    <button class="btn-secondary player-btn" onclick="stopAudio()">⏹️</button>
+                    <button class="btn-warning" onclick="downloadWav()">💾 Download WAV</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="card">
+            <div class="status-bar">
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span id="statusText">Ready</span>
+                </div>
+                <div class="token-info" id="tokenInfo">Tokens: -</div>
+            </div>
+        </div>
+
+        <!-- Log Panel -->
+        <div class="card">
+            <div class="card-header"><span class="icon">📋</span> Log</div>
+            <div class="log-panel" id="logPanel"></div>
+            <div class="btn-group" style="margin-top:8px;">
+                <button class="btn-secondary btn-sm" onclick="exportLog()">📤 Export Log</button>
+                <button class="btn-danger btn-sm" onclick="clearLog()">🗑️ Clear Log</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Editor Modal -->
+    <div class="modal-overlay" id="voiceModal">
+        <div class="modal">
+            <h2>✏️ Edit Voice Slots</h2>
+            <p style="font-size:0.82rem; color:var(--text2); margin-bottom:12px;">
+                ใส่เลข Rank เพื่อจัดลำดับความชอบ (เลขน้อย = อยู่บนสุด, ว่าง = ท้ายสุด)
+            </p>
+            <div class="voice-slot-header">
+                <span class="col-rank">Rank</span>
+                <span class="col-name">Voice Name</span>
+                <span class="col-desc">Description</span>
+            </div>
+            <div id="voiceSlots"></div>
+            <div class="btn-group" style="margin-top:16px; justify-content:flex-end;">
+                <button class="btn-secondary" onclick="closeVoiceEditor()">Cancel</button>
+                <button class="btn-success" onclick="saveVoices()">💾 Save Voices</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
