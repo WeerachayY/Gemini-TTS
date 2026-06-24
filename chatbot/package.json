@@ -1,0 +1,23 @@
+{
+  "name": "sharepoint-teams-chatbot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RAG chatbot: SharePoint knowledge answered in Microsoft Teams, without Copilot Studio.",
+  "type": "commonjs",
+  "scripts": {
+    "ingest": "node src/ingest/index.js",
+    "ask": "node src/cli-ask.js",
+    "bot": "node src/bot/index.js"
+  },
+  "dependencies": {
+    "@azure/msal-node": "^2.16.0",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "botbuilder": "^4.23.0",
+    "dotenv": "^16.4.5",
+    "isomorphic-fetch": "^3.0.0",
+    "mammoth": "^1.8.0",
+    "pdf-parse": "^1.1.1",
+    "restify": "^11.1.0"
+  },
+  "comment_llm_dep": "Add ONE provider SDK: '@google/generative-ai' (Gemini, default) OR '@azure/openai' / 'openai' (Azure OpenAI). See src/rag/embeddings.js."
+}

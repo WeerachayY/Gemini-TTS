@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.0",
+  "id": "REPLACE-WITH-YOUR-BOT-APP-ID",
+  "packageName": "com.example.sharepointragbot",
+  "developer": {
+    "name": "Your Company",
+    "websiteUrl": "https://example.com",
+    "privacyUrl": "https://example.com/privacy",
+    "termsOfUseUrl": "https://example.com/terms"
+  },
+  "name": {
+    "short": "Knowledge Bot",
+    "full": "SharePoint Knowledge Assistant"
+  },
+  "description": {
+    "short": "Answers questions from our SharePoint knowledge base.",
+    "full": "A RAG chatbot that answers questions grounded in our SharePoint site content, with source citations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2A6DF4",
+  "bots": [
+    {
+      "botId": "REPLACE-WITH-YOUR-BOT-APP-ID",
+      "scopes": ["personal", "team", "groupChat"],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "permissions": ["identity", "messageTeamMembers"],
+  "validDomains": ["token.botframework.com"]
+}
